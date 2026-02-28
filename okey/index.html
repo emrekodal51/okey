@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okey'e 4. Aranıyor – Okey Partner Bul</title>
+    <meta name="description"
+        content="Okey oynayacak 4. kişiyi bul! Türkiye genelinde il ve ilçe bazında masa aç, katıl, oyna.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=300">
+</head>
+
+<body>
+    <div class="bg-tiles" id="bgTiles"></div>
+
+    <!-- ===== AUTH SCREEN ===== -->
+    <div id="authScreen" class="screen active">
+        <div class="auth-container">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <div class="isteka-logo large">
+                        <div class="isteka-base"></div>
+                        <div class="isteka-tile">101</div>
+                    </div>
+                </div>
+                <h1 class="logo-text">OKEYDEYİZ</h1>
+                <p class="tagline">Masana eksik kalmayacak!</p>
+            </div>
+            <div id="loginCard" class="auth-card glass-card">
+                <h2>Giriş Yap</h2>
+                <form id="loginForm" autocomplete="off">
+                    <div class="input-group"><span class="input-icon">👤</span><input type="text" id="loginUsername"
+                            placeholder="Kullanıcı adı" required></div>
+                    <div class="input-group"><span class="input-icon">🔒</span><input type="password" id="loginPassword"
+                            placeholder="Şifre" required></div>
+                    <button type="submit" class="btn-primary">Giriş Yap</button>
+                    <div id="loginError" class="error-msg"></div>
+                </form>
+                <p class="switch-auth">Hesabın yok mu? <a href="#" id="showRegister">Kayıt Ol</a></p>
+            </div>
+            <div id="registerCard" class="auth-card glass-card hidden">
+                <h2>Kayıt Ol</h2>
+                <form id="registerForm" autocomplete="off">
+                    <div class="input-group"><span class="input-icon">👤</span><input type="text" id="regUsername"
+                            placeholder="Kullanıcı adı" required minlength="3"></div>
+                    <div class="input-group"><span class="input-icon">🔒</span><input type="password" id="regPassword"
+                            placeholder="Şifre" required minlength="4"></div>
+                    <div class="input-row">
+                        <div class="input-group half"><span class="input-icon">⚧</span>
+                            <select id="regGender" required>
+                                <option value="">Cinsiyet</option>
+                                <option value="erkek">Erkek</option>
+                                <option value="kadin">Kadın</option>
+                            </select>
+                        </div>
+                        <div class="input-group half"><span class="input-icon">🎂</span><input type="number" id="regAge"
+                                placeholder="Yaş" required min="18" max="99"></div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group half"><span class="input-icon">📍</span><select id="regCity" required>
+                                <option value="">İl</option>
+                            </select></div>
+                        <div class="input-group half"><span class="input-icon">🏘️</span><select id="regDistrict">
+                                <option value="">İlçe</option>
+                            </select></div>
+                    </div>
+                    <button type="submit" class="btn-primary">Kayıt Ol</button>
+                    <div id="registerError" class="error-msg"></div>
+                </form>
+                <p class="switch-auth">Hesabın var mı? <a href="#" id="showLogin">Giriş Yap</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== LOBBY SCREEN ===== -->
+    <div id="lobbyScreen" class="screen">
+        <nav class="navbar glass-card">
+            <div class="nav-brand">
+                <div class="isteka-logo">
+                    <div class="isteka-base"></div>
+                    <div class="isteka-tile">101</div>
+                </div>
+                <span class="nav-title">OKEYDEYİZ</span>
+            </div>
+            <div class="nav-user">
+                <div class="user-avatar-small" id="navAvatar"></div>
+                <span id="navUsername" class="nav-username"></span>
+                <button class="btn-icon" id="btnProfile" title="Profil">👤</button>
+                <button class="btn-icon btn-admin-nav" id="btnAdmin" title="Admin Paneli"
+                    style="display:none">🛡️</button>
+                <button class="btn-icon btn-logout" id="btnLogout" title="Çıkış">🚪</button>
+            </div>
+        </nav>
+        <div class="lobby-content">
+            <div class="filters-bar glass-card">
+                <div class="filter-row">
+                    <select id="filterCity">
+                        <option value="">Tüm İller</option>
+                    </select>
+                    <select id="filterDistrict">
+                        <option value="">Tüm İlçeler</option>
+                    </select>
+                    <select id="filterGameType">
+                        <option value="">Tüm Oyunlar</option>
+                        <option value="101">101</option>
+                        <option value="duz_okey">Düz Okey</option>
+                    </select>
+                    <button class="btn-filter" id="btnFilterApply">🔍</button>
+                </div>
+            </div>
+
+            <!-- Sponsor Venues - Moved below filters -->
+            <div id="sponsorSection" class="sponsor-section hidden">
+                <h3 class="section-title sponsor-title">⭐ Öne Çıkan Mekanlar</h3>
+                <div class="sponsor-scroll" id="sponsorGrid"></div>
+            </div>
+
+            <div class="create-section">
+                <button class="btn-create-table" id="btnCreateTable">+ Masa Aç</button>
+            </div>
+            <!-- Regular Tables -->
+            <div class="tables-grid" id="tablesGrid"></div>
+            <div id="noTables" class="no-tables hidden">
+                <div class="empty-state">
+                    <span class="empty-icon">🃏</span>
+                    <h3>Henüz masa yok</h3>
+                    <p>İlk masayı sen aç!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TABLE DETAIL SCREEN ===== -->
+    <div id="tableScreen" class="screen">
+        <nav class="navbar glass-card">
+            <button class="btn-back" id="btnBackLobby">← Geri</button>
+            <span id="tableTitle" class="nav-title-small"></span>
+            <div style="width:60px"></div>
+        </nav>
+        <div class="table-detail-content">
+            <div class="table-info-bar glass-card">
+                <div class="table-meta">
+                    <span class="meta-badge" id="tableGameType"></span>
+                    <span class="meta-location" id="tableLocation"></span>
+                    <span class="meta-status" id="tableStatus"></span>
+                </div>
+            </div>
+            <div class="table-layout">
+                <div class="okey-table-area">
+                    <div class="okey-table" id="okeyTable">
+                        <div class="table-surface">
+                            <div class="table-center-text"><span class="okey-emoji">🎴</span><span>OKEY</span></div>
+                        </div>
+                        <div class="seat seat-1" id="seat1">
+                            <div class="seat-content">
+                                <div class="seat-avatar"></div><span class="seat-name">Masa Sahibi</span>
+                            </div>
+                        </div>
+                        <div class="seat seat-2" id="seat2">
+                            <div class="seat-content">
+                                <div class="seat-avatar empty-seat">+</div><span class="seat-name">Boş</span>
+                            </div>
+                        </div>
+                        <div class="seat seat-3" id="seat3">
+                            <div class="seat-content">
+                                <div class="seat-avatar empty-seat">+</div><span class="seat-name">Boş</span>
+                            </div>
+                        </div>
+                        <div class="seat seat-4" id="seat4">
+                            <div class="seat-content">
+                                <div class="seat-avatar empty-seat">+</div><span class="seat-name">Boş</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="pendingRequests" class="pending-requests glass-card hidden">
+                        <h3>⏳ Bekleyen İstekler</h3>
+                        <div id="pendingList"></div>
+                    </div>
+                    <div id="creatorControls" class="creator-controls glass-card hidden">
+                        <h3>⚙️ Masa Yönetimi</h3>
+                        <div class="control-row">
+                            <div class="control-item"><span class="control-label">👥 Kişi:</span>
+                                <div class="count-adjuster">
+                                    <button class="btn-adjust" onclick="adjustCount(-1)">−</button>
+                                    <span class="count-value" id="currentCountDisplay">1</span>
+                                    <button class="btn-adjust" onclick="adjustCount(1)">+</button>
+                                </div>
+                            </div>
+                            <button class="btn-close-table" onclick="closeTable()">🚫 Kapat</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-panel glass-card" id="chatPanel">
+                    <div class="chat-header">
+                        <h3>💬 Sohbet</h3>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-welcome">
+                            <p>Masaya hoş geldiniz! 🎴</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="Mesaj..." maxlength="500">
+                        <button class="btn-send" id="btnSendMsg">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN SCREEN ===== -->
+    <div id="adminScreen" class="screen">
+        <nav class="navbar glass-card">
+            <button class="btn-back" id="btnBackFromAdmin">← Geri</button>
+            <span class="nav-title">🛡️ <span>ADMİN</span></span>
+            <div style="width:60px"></div>
+        </nav>
+        <div class="admin-content">
+            <div class="admin-tabs glass-card">
+                <button class="admin-tab active" id="tabUsers" onclick="switchAdminTab('users')">👥
+                    Kullanıcılar</button>
+                <button class="admin-tab" id="tabVenues" onclick="switchAdminTab('venues')">🏠 Sponsor Mekanlar</button>
+            </div>
+
+            <!-- Users Panel -->
+            <div id="adminUsersPanel" class="admin-panel">
+                <div class="admin-panel-header">
+                    <h2>👥 Kayıtlı Kullanıcılar</h2>
+                    <button class="btn-refresh" onclick="loadAdminUsers()">🔄 Yenile</button>
+                </div>
+                <div class="admin-stats" id="adminUserStats"></div>
+                <div class="admin-search-bar">
+                    <input type="text" id="adminUserSearch" placeholder="🔍 Kullanıcı ara..."
+                        oninput="filterAdminUsers()">
+                </div>
+                <div class="admin-users-grid" id="adminUsersGrid">
+                    <div class="admin-loading">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- Venues Panel -->
+            <div id="adminVenuesPanel" class="admin-panel hidden">
+                <div class="admin-panel-header">
+                    <h2>🏠 Sponsor Mekanlar</h2>
+                </div>
+                <form id="adminVenueForm" class="admin-venue-form glass-card" enctype="multipart/form-data">
+                    <h3>➕ Yeni Mekan Ekle</h3>
+                    <div class="input-group"><span class="input-icon">🏠</span><input type="text" id="avName"
+                            placeholder="Mekan adı" required></div>
+                    <div class="input-row">
+                        <div class="input-group half"><span class="input-icon">📍</span><select id="avCity" required>
+                                <option value="">İl</option>
+                            </select></div>
+                        <div class="input-group half"><span class="input-icon">🏘️</span><select id="avDistrict">
+                                <option value="">İlçe</option>
+                            </select></div>
+                    </div>
+                    <div class="venue-image-upload">
+                        <label class="image-upload-label" id="venueImageLabel">
+                            <span class="upload-placeholder" id="uploadPlaceholder">📷 Mekan Fotoğrafı Ekle</span>
+                            <img id="venueImagePreview" class="image-preview hidden" alt="önizleme">
+                            <input type="file" id="venueImageInput" accept="image/*" hidden>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full">Mekan Ekle</button>
+                    <div id="adminVenueError" class="error-msg"></div>
+                </form>
+                <div class="admin-venue-list" id="adminVenueList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CREATE TABLE MODAL ===== -->
+    <div id="createTableModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+            <div class="modal-header">
+                <h2>🎲 Masa Aç</h2><button class="btn-close" id="btnCloseCreate">✕</button>
+            </div>
+            <form id="createTableForm">
+                <div class="input-group"><span class="input-icon">📝</span><input type="text" id="ctTitle"
+                        placeholder="Masa adı" required minlength="3"></div>
+                <div class="input-group"><span class="input-icon">🏠</span><input type="text" id="ctVenue"
+                        placeholder="Mekan adı (opsiyonel)"></div>
+                <div class="input-row">
+                    <div class="input-group half"><span class="input-icon">📍</span><select id="ctCity" required>
+                            <option value="">İl</option>
+                        </select></div>
+                    <div class="input-group half"><span class="input-icon">🏘️</span><select id="ctDistrict">
+                            <option value="">İlçe</option>
+                        </select></div>
+                </div>
+                <div class="game-type-selector">
+                    <label class="type-option"><input type="radio" name="gameType" value="101" checked>
+                        <div class="type-card"><span class="type-icon">🔢</span><span class="type-label">101</span>
+                        </div>
+                    </label>
+                    <label class="type-option"><input type="radio" name="gameType" value="duz_okey">
+                        <div class="type-card"><span class="type-icon">🎴</span><span class="type-label">Düz Okey</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="seats-selector">
+                    <h4>👥 Kaç Kişisiniz?</h4>
+                    <div class="seats-options">
+                        <label class="seat-option"><input type="radio" name="currentCount" value="1" checked>
+                            <div class="seat-card"><span>1</span><small>Tek</small></div>
+                        </label>
+                        <label class="seat-option"><input type="radio" name="currentCount" value="2">
+                            <div class="seat-card"><span>2</span><small>İkili</small></div>
+                        </label>
+                        <label class="seat-option"><input type="radio" name="currentCount" value="3">
+                            <div class="seat-card"><span>3</span><small>Üçlü</small></div>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-full">Masayı Aç 🎴</button>
+                <div id="createError" class="error-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== SEAT SELECT MODAL ===== -->
+    <div id="seatSelectModal" class="modal-overlay hidden">
+        <div class="modal glass-card modal-compact">
+            <div class="modal-header">
+                <h2>🪑 Koltuk Seç</h2><button class="btn-close" onclick="hideSeatSelectModal()">✕</button>
+            </div>
+            <p class="modal-desc">İstediğiniz koltukları seçin:</p>
+            <div id="seatCheckboxes" class="seat-checkboxes"></div>
+            <div id="seatSelectError" class="error-msg"></div>
+            <button class="btn-primary btn-full" onclick="confirmSeatSelection()">İstek Gönder ✓</button>
+        </div>
+    </div>
+
+    <!-- ===== PROFILE MODAL ===== -->
+    <div id="profileModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+            <div class="modal-header">
+                <h2>👤 Profil</h2><button class="btn-close" id="btnCloseProfile">✕</button>
+            </div>
+            <div class="profile-content">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar" id="profileAvatar"></div>
+                    <label class="btn-secondary btn-upload">📷 Fotoğraf Değiştir<input type="file" id="avatarInput"
+                            accept="image/*" hidden></label>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-field"><label>Kullanıcı Adı</label><span id="profileUsername"></span></div>
+                    <div class="profile-field"><label>Cinsiyet</label><span id="profileGender"></span></div>
+                    <div class="profile-field"><label>Yaş</label><span id="profileAge"></span></div>
+                    <div class="profile-field"><label>Konum</label><span id="profileLocation"></span></div>
+                    <div class="profile-field"><label>Puan</label><span id="profileRating"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RATING MODAL ===== -->
+    <div id="ratingModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+            <div class="modal-header">
+                <h2>⭐ Oyuncuları Puanla</h2><button class="btn-close" onclick="hideRatingModal()">✕</button>
+            </div>
+            <div id="ratingPlayers"></div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="site-footer">
+        <div class="footer-glow"></div>
+        <div class="footer-content">
+            <div class="footer-left">
+                <div class="isteka-logo small">
+                    <div class="isteka-base"></div>
+                    <div class="isteka-tile">101</div>
+                </div>
+                <div class="footer-brand-text">
+                    <span class="footer-title">OKEYDEYİZ</span>
+                </div>
+            </div>
+            <div class="footer-center">
+                <div class="footer-divider"></div>
+                <span class="footer-credit">Tasarım &amp; Geliştirme</span>
+                <span class="footer-author">EMRE KODAL</span>
+                <div class="footer-divider"></div>
+            </div>
+            <div class="footer-right">
+                <a href="https://www.instagram.com/emre_kodal_55?igsh=b2tvYzg2eDYxOW5x&utm_source=qr" target="_blank"
+                    class="instagram-link" title="Instagram">
+                    <svg class="instagram-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+                    </svg>
+                </a>
+                <span class="footer-year">© 2026</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js?v=300"></script>
+</body>
+
+</html>
